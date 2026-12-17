@@ -15,6 +15,23 @@ describe('SHoverCard · browser', () => {
     expect(styles.overflow).toBe('visible')
   })
 
+  it('keeps tall content scrollable within the viewport', async () => {
+    render(SHoverCard, {
+      props: { open: true },
+      slots: {
+        trigger: '<a href="#">@alex</a>',
+        default: '<div style="height: 3000px">Measurements</div>',
+      },
+    })
+    await screen.findByText('Measurements')
+    const panel = document.querySelector<HTMLElement>('.s-hover-card__content')!
+    await expect
+      .poll(() => panel.getBoundingClientRect().bottom)
+      .toBeLessThanOrEqual(window.innerHeight)
+    panel.scrollTop = 100
+    expect(panel.scrollTop).toBe(100)
+  })
+
   it('--s-hover-card-border colors both the card border and the arrow stroke', async () => {
     render(SHoverCard, {
       props: { open: true },

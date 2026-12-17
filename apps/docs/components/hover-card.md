@@ -50,6 +50,51 @@ put anything essential in it, nor actions that must be reachable from the keyboa
 </Demo>
 </ClientOnly>
 
+## Tall previews
+
+In a short window or iframe, a long preview scrolls inside the space between the trigger and the
+edge of the viewport. Move the pointer onto the card to keep it open while scrolling.
+
+<Demo>
+  <ClientOnly>
+    <SHoverCard>
+      <template #trigger>
+        <a href="#tall-previews">Preview the itinerary</a>
+      </template>
+      <ol>
+        <li
+          v-for="stop in 40"
+          :key="stop"
+        >
+          Stop {{ stop }} · Platform {{ (stop % 5) + 1 }}
+        </li>
+      </ol>
+    </SHoverCard>
+  </ClientOnly>
+
+<template #code>
+
+```vue
+<template>
+  <SHoverCard>
+    <template #trigger>
+      <a href="#tall-previews">Preview the itinerary</a>
+    </template>
+    <ol>
+      <li
+        v-for="stop in 40"
+        :key="stop"
+      >
+        Stop {{ stop }} · Platform {{ (stop % 5) + 1 }}
+      </li>
+    </ol>
+  </SHoverCard>
+</template>
+```
+
+</template>
+</Demo>
+
 ## Positioning
 
 The `side` (where the card appears) and `align` (alignment along that side) props set the card
