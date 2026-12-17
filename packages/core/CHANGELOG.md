@@ -1,5 +1,22 @@
 # @smalt-ui/core
 
+## 2.2.0
+
+### Minor Changes
+
+- f54bfca: Use `mask-pre-process` on `SInput` to normalize typed, pasted and external values before masking.
+- df2c828: `SInput` loads tag editing on demand. The first client render with `use-tags` is asynchronous. The field frame appears immediately. Wait for the tags in client tests. Server-rendered HTML includes the tags.
+- df09cf1: `SSelect` accepts `loading` and a `#loading` slot. Existing options stay selectable while the field hides unresolved values.
+
+### Patch Changes
+
+- 4f811dc: Tall `SHoverCard` previews scroll within the available viewport height, including inside iframes.
+- 9682cc7: Masked `SInput` fields preserve `tel`, `search`, `url` and `password`. Unsupported types such as `email` and `number` fall back to `text`.
+- d321e8e: Prevent ResizeObserver loop errors when `SSelect` and `SAutocomplete` lists follow a resizing field in an animated dialog or drawer.
+- 070d4ca: Searchable `SSelect` displays the selected label when options arrive after the value and preserves any query in progress.
+- c40e526: Long virtualized `SSelect` options wrap and stay aligned after resizing, scrolling and filtering. Search lists align with the start of the field.
+- 00852c4: Search in `SSelect` filters virtualized options and keeps working when the list shrinks below the virtualization threshold.
+
 ## 2.1.0
 
 ### Minor Changes
