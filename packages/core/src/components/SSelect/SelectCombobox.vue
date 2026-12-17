@@ -15,6 +15,7 @@ import {
 } from 'reka-ui'
 import { SIcon } from '../SIcon'
 import SelectTags from './SelectTags.vue'
+import SelectVirtualOptions from './SelectVirtualOptions.vue'
 import { useMessages } from '../../composables'
 import { useKeepCaretKeys } from '../../internal/useKeepCaretKeys'
 import { useLeadingLabelOffset } from '../../internal/useLeadingLabelOffset'
@@ -216,37 +217,41 @@ const removeValue = (v: string) => {
           <ComboboxEmpty class="s-select__empty">{{ emptyText ?? m.selectEmpty }}</ComboboxEmpty>
           <!-- Virtualization keeps only visible rows in the DOM: a plain v-for over a thousand
                options creates every node at once, and opening the list freezes the tab. -->
-          <!-- Reka declares options as mutable although it only reads the list, hence the cast. -->
-          <ComboboxVirtualizer
+          <SelectVirtualOptions
             v-if="virtualize"
-            v-slot="{ option }"
-            :options="options as SSelectOption[]"
-            :estimate-size="40"
-            :text-content="(o: SSelectOption) => o.label"
+            v-slot="{ options: visibleOptions }"
+            :options="options"
           >
-            <ComboboxItem
-              class="s-select__item"
-              :value="option.value"
-              :disabled="option.disabled"
+            <ComboboxVirtualizer
+              v-slot="{ option }"
+              :options="visibleOptions"
+              :estimate-size="40"
+              :text-content="(o: SSelectOption) => o.label"
             >
-              <ComboboxItemIndicator
-                class="s-select__indicator"
-                aria-hidden="true"
+              <ComboboxItem
+                class="s-select__item"
+                :value="option.value"
+                :disabled="option.disabled"
               >
+                <ComboboxItemIndicator
+                  class="s-select__indicator"
+                  aria-hidden="true"
+                >
+                  <SIcon
+                    icon="check"
+                    :size="16"
+                  />
+                </ComboboxItemIndicator>
                 <SIcon
-                  icon="check"
+                  v-if="option.icon"
+                  class="s-select__item-icon"
+                  :icon="option.icon"
                   :size="16"
                 />
-              </ComboboxItemIndicator>
-              <SIcon
-                v-if="option.icon"
-                class="s-select__item-icon"
-                :icon="option.icon"
-                :size="16"
-              />
-              {{ option.label }}
-            </ComboboxItem>
-          </ComboboxVirtualizer>
+                {{ option.label }}
+              </ComboboxItem>
+            </ComboboxVirtualizer>
+          </SelectVirtualOptions>
           <ComboboxItem
             v-for="option in virtualize ? [] : options"
             :key="option.value"

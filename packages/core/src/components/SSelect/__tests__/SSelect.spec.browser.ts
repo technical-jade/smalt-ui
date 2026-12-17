@@ -76,6 +76,84 @@ describe('SSelect · browser', () => {
     expect(rendered).toBeLessThan(many.length)
   })
 
+  describe('searching virtualized options', () => {
+    const streets = Array.from({ length: 120 }, (_, i) => ({
+      label: i === 70 ? 'Oak Street' : `Option ${i + 1}`,
+      value: String(i),
+    }))
+    const search = async (text: string) => {
+      const input = screen.getByRole('combobox')
+      await userEvent.click(input)
+      await userEvent.fill(input, text)
+    }
+    const items = () =>
+      [...document.querySelectorAll('.s-select__item')].map((el) => el.textContent)
+
+    it('matches labels regardless of case', async () => {
+      render(SSelect, { props: { options: streets, ariaLabel: 'Street', searchable: true } })
+      await search('STRE')
+      await expect.poll(() => items().map((text) => text?.trim())).toEqual(['Oak Street'])
+    })
+
+    it('selects a match outside the initial window with Enter', async () => {
+      const { emitted } = render(SSelect, {
+        props: { options: streets, ariaLabel: 'Street', searchable: true },
+      })
+      await search('stre')
+      await expect.poll(() => items().length).toBe(1)
+      await userEvent.keyboard('{Enter}')
+      expect(emitted('update:modelValue')?.at(-1)).toEqual(['70'])
+    })
+
+    it('finds a match while typing at the end of the list and selects it with Enter', async () => {
+      const { emitted } = render(SSelect, {
+        props: { options: streets, ariaLabel: 'Street', searchable: true },
+      })
+      await userEvent.click(screen.getByRole('button', { name: 'Show options' }))
+      await screen.findByRole('option', { name: 'Option 1' })
+      const viewport = document.querySelector('.s-select__viewport')!
+      viewport.scrollTop = viewport.scrollHeight
+      await expect.poll(() => items().map((text) => text?.trim())).toContain('Option 120')
+      await userEvent.click(screen.getByRole('combobox'))
+      await userEvent.keyboard('stre')
+      await expect.poll(() => items().map((text) => text?.trim())).toEqual(['Oak Street'])
+      await userEvent.keyboard('{Enter}')
+      expect(emitted('update:modelValue')?.at(-1)).toEqual(['70'])
+    })
+
+    it('shows the empty state when nothing matches', async () => {
+      render(SSelect, {
+        props: { options: streets, ariaLabel: 'Street', searchable: true, emptyText: 'No matches' },
+      })
+      await search('unknown')
+      await screen.findByText('No matches')
+      expect(items()).toEqual([])
+    })
+
+    it('restores the full list on reopening', async () => {
+      render(SSelect, { props: { options: streets, ariaLabel: 'Street', searchable: true } })
+      await search('stre')
+      await expect.poll(() => items().length).toBe(1)
+      await userEvent.keyboard('{Escape}')
+      await expect.poll(() => document.querySelector('.s-select__content')).toBeNull()
+      await userEvent.click(screen.getByRole('button', { name: 'Show options' }))
+      await expect.poll(() => items().length).toBeGreaterThan(1)
+    })
+
+    it('filters after the option count falls below the threshold', async () => {
+      const { rerender } = render(SSelect, {
+        props: { options: streets, ariaLabel: 'Street', searchable: true },
+      })
+      await userEvent.click(screen.getByRole('button', { name: 'Show options' }))
+      await screen.findByRole('option', { name: 'Option 1' })
+      await userEvent.keyboard('{Escape}')
+      await expect.poll(() => document.querySelector('.s-select__content')).toBeNull()
+      await rerender({ options: streets.slice(60, 80) })
+      await search('stre')
+      await expect.poll(() => items().map((text) => text?.trim())).toEqual(['Oak Street'])
+    })
+  })
+
   it('the frame shrinks with a narrow container instead of overflowing it', async () => {
     const { container } = render(SSelect, {
       props: { options, ariaLabel: 'City' },
