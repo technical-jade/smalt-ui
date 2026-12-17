@@ -3,9 +3,13 @@
 `SSplitter` divides an area into panels with draggable dividers — the user sets the width/height
 of the sections (sidebar + content, editor + preview). The handles are keyboard accessible
 (arrow keys resize), and Reka keeps the ARIA attributes. Panels are described with the `panels`
-array, content goes into the `panel-0`, `panel-1`, … slots (or by `name`). Give panels a `name`
-when the list changes at runtime: panels are tracked by it, so removing one keeps the sizes of the
-rest.
+array, content goes into the `panel-0`, `panel-1`, … slots (or by `name`). Give each panel
+a stable `name` to preserve its content when other panels are added or removed.
+
+Changing the list resets manual resizing. Reka recalculates the layout using each panel's
+`defaultSize` at mount time. Changes to that prop on a mounted panel have no effect. If the
+remaining sizes do not add up to 100%, Reka scales them proportionally and logs a warning.
+
 Each handle is named from the locale dictionary (`resize` key) or by `handle-label`. Enter on a
 handle collapses the `collapsible` panel before it and restores its size.
 
