@@ -90,8 +90,8 @@ export interface SMessages {
   /** Placeholder shown when `SAutocomplete` has no suggestions. */
   autocompleteEmpty: string
   /**
-   * Label of a loading state (`SAutocomplete`, `SCommandPalette`, `SLoadingOverlay`, `SStat`,
-   * indeterminate `SProgress`).
+   * Label of a loading state (`SAutocomplete`, `SCommandPalette`, `SLoadingOverlay`, `SSelect`,
+   * `SStat`, indeterminate `SProgress`).
    */
   loading: string
   /** Accessible name of the button that scrolls back to the top (`SBackTop`). */

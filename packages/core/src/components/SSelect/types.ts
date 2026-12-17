@@ -80,6 +80,12 @@ export interface SSelectProps extends SValidationProps<string | string[]> {
   icon?: string
   /** Accessible name of the trigger (when there is no visible label). */
   ariaLabel?: string
+  /**
+   * Shows a spinner and a loading row in place of the empty state.
+   * Existing options remain selectable. Values without matching options
+   * stay hidden until loading finishes.
+   */
+  loading?: boolean
   /** Disables the select. */
   disabled?: boolean
   /** Registry name or raw path of the dropdown indicator icon. */

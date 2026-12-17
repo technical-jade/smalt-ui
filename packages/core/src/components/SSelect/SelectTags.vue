@@ -11,6 +11,7 @@ const props = defineProps<{
   options: readonly SSelectOption[]
   values: string[]
   disabled?: boolean
+  loading?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -19,10 +20,11 @@ const emit = defineEmits<{
 }>()
 
 const chips = computed(() =>
-  props.values.map((v) => ({
-    value: v,
-    label: props.options.find((o) => o.value === v)?.label ?? v,
-  })),
+  props.values.flatMap((v) => {
+    const label = props.options.find((o) => o.value === v)?.label
+    if (label === undefined && props.loading) return []
+    return [{ value: v, label: label ?? v }]
+  }),
 )
 </script>
 

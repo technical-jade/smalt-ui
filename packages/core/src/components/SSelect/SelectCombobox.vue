@@ -14,6 +14,7 @@ import {
   ComboboxVirtualizer,
 } from 'reka-ui'
 import { SIcon } from '../SIcon'
+import { SSpinner } from '../SSpinner'
 import SelectTags from './SelectTags.vue'
 import SelectVirtualOptions from './SelectVirtualOptions.vue'
 import { useMessages } from '../../composables'
@@ -40,6 +41,7 @@ const props = defineProps<{
   icon?: string
   ariaLabel?: string
   clearable?: boolean
+  loading?: boolean
   clearIcon?: string
   clearLabel?: string
   dropdownIcon?: string
@@ -57,6 +59,7 @@ const props = defineProps<{
 const slots = defineSlots<{
   prepend?: (props: Record<string, never>) => unknown
   append?: (props: Record<string, never>) => unknown
+  loading?: (props: Record<string, never>) => unknown
 }>()
 
 const emit = defineEmits<{
@@ -69,10 +72,11 @@ const m = useMessages()
 const isMultiple = computed(() => props.multiple || props.useTags)
 const valueArray = computed<string[]>(() => (Array.isArray(model.value) ? model.value : []))
 
-const label = (v: string) => props.options?.find((o) => o.value === v)?.label ?? v
+const label = (v: string) =>
+  props.options?.find((o) => o.value === v)?.label ?? (props.loading ? '' : v)
 // Single mode: the field shows the selected option's label, not its value.
 const displayValue = (val: string) => (val ? label(val) : '')
-const commaText = computed(() => valueArray.value.map(label).join(', '))
+const commaText = computed(() => valueArray.value.map(label).filter(Boolean).join(', '))
 
 // An empty string means "nothing selected" (see SelectDropdown).
 const hasValue = computed(() =>
@@ -138,6 +142,7 @@ const removeValue = (v: string) => {
         v-if="useTags"
         :options="options"
         :values="valueArray"
+        :loading="loading"
         :disabled="disabled"
         @remove="removeValue"
       />
@@ -174,6 +179,12 @@ const removeValue = (v: string) => {
           >*</span
         >
       </label>
+      <SSpinner
+        v-if="loading"
+        class="s-select__spinner"
+        size="sm"
+        :label="m.loading"
+      />
       <button
         v-if="showClear"
         type="button"
@@ -214,7 +225,20 @@ const removeValue = (v: string) => {
         @focusin="emit('contentFocusin', $event)"
       >
         <ComboboxViewport class="s-select__viewport">
-          <ComboboxEmpty class="s-select__empty">{{ emptyText ?? m.selectEmpty }}</ComboboxEmpty>
+          <div
+            v-if="loading"
+            class="s-select__loading"
+          >
+            <slot name="loading">
+              <SSpinner size="sm" />
+              {{ m.loading }}
+            </slot>
+          </div>
+          <ComboboxEmpty
+            v-else
+            class="s-select__empty"
+            >{{ emptyText ?? m.selectEmpty }}</ComboboxEmpty
+          >
           <!-- Virtualization keeps only visible rows in the DOM: a plain v-for over a thousand
                options creates every node at once, and opening the list freezes the tab. -->
           <SelectVirtualOptions

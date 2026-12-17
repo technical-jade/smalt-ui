@@ -189,6 +189,81 @@ describe('SSelect · searchable', () => {
   })
 })
 
+describe('SSelect · loading', () => {
+  it('shows a spinner in the field', () => {
+    render(SSelect, { props: { options, ariaLabel: 'City', loading: true } })
+    expect(screen.getByRole('status', { name: 'Loading' })).toBeInTheDocument()
+  })
+
+  it('replaces the empty state during a search', async () => {
+    render(SSelect, { props: { options: [], searchable: true, ariaLabel: 'City', loading: true } })
+    await fireEvent.click(screen.getByRole('button', { name: 'Show options' }))
+    expect(await screen.findByText('Loading')).toBeInTheDocument()
+    expect(screen.queryByText('No results found')).toBeNull()
+  })
+
+  it('keeps existing search results available', async () => {
+    const { emitted } = render(SSelect, {
+      props: { options, searchable: true, ariaLabel: 'City', loading: true },
+    })
+    await fireEvent.click(screen.getByRole('button', { name: 'Show options' }))
+    await fireEvent.click(await screen.findByRole('option', { name: 'New York' }))
+    expect(emitted('update:modelValue')).toEqual([['ny']])
+  })
+
+  it('renders the loading slot in the list', async () => {
+    render(SSelect, {
+      props: { options: [], searchable: true, ariaLabel: 'City', loading: true },
+      slots: { loading: 'Fetching cities…' },
+    })
+    await fireEvent.click(screen.getByRole('button', { name: 'Show options' }))
+    expect(await screen.findByText('Fetching cities…')).toBeInTheDocument()
+  })
+
+  it('hides unresolved values during loading', async () => {
+    const { rerender } = render(SSelect, {
+      props: {
+        options: [],
+        searchable: true,
+        ariaLabel: 'City',
+        modelValue: 'la',
+        loading: true,
+      },
+    })
+    const input = screen.getByRole('combobox') as HTMLInputElement
+    expect(input.value).toBe('')
+    await rerender({ options, loading: false })
+    expect(input.value).toBe('Los Angeles')
+  })
+
+  it('falls back to the value if no label arrives', async () => {
+    const { rerender } = render(SSelect, {
+      props: {
+        options: [],
+        searchable: true,
+        ariaLabel: 'City',
+        modelValue: 'la',
+        loading: true,
+      },
+    })
+    await rerender({ options: [options[0]], loading: false })
+    expect((screen.getByRole('combobox') as HTMLInputElement).value).toBe('la')
+  })
+
+  it('hides tags without a matching option while loading', () => {
+    const { container } = render(SSelect, {
+      props: {
+        options: [options[0]],
+        useTags: true,
+        modelValue: ['ny', 'la'],
+        ariaLabel: 'Cities',
+        loading: true,
+      },
+    })
+    expect(container.querySelectorAll('.s-select__tag')).toHaveLength(1)
+  })
+})
+
 describe('SSelect · multiple / use-tags', () => {
   it('use-tags: renders STag chips for the selected values', () => {
     const { container } = render(SSelect, {

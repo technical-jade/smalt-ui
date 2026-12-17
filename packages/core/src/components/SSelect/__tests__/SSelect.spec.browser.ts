@@ -14,6 +14,14 @@ const options = [
  * there the list always sits at zero coordinates.
  */
 describe('SSelect · browser', () => {
+  it('places the loading status before available options', async () => {
+    render(SSelect, { props: { options, ariaLabel: 'City', loading: true } })
+    await userEvent.click(screen.getByRole('combobox'))
+    const listbox = await screen.findByRole('listbox')
+    expect(listbox.textContent).toMatch(/^\s*Loading/)
+    expect(screen.getByRole('option', { name: 'New York' })).toBeInTheDocument()
+  })
+
   it('opens on click and selects an option with the mouse', async () => {
     const { emitted } = render(SSelect, {
       props: { options, ariaLabel: 'City' },

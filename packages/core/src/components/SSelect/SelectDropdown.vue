@@ -12,6 +12,7 @@ import {
   SelectViewport,
 } from 'reka-ui'
 import { SIcon } from '../SIcon'
+import { SSpinner } from '../SSpinner'
 import SelectTags from './SelectTags.vue'
 import { useMessages } from '../../composables'
 import { useLeadingLabelOffset } from '../../internal/useLeadingLabelOffset'
@@ -36,6 +37,7 @@ const props = defineProps<{
   icon?: string
   ariaLabel?: string
   clearable?: boolean
+  loading?: boolean
   clearIcon?: string
   clearLabel?: string
   dropdownIcon?: string
@@ -50,6 +52,7 @@ const props = defineProps<{
 const slots = defineSlots<{
   prepend?: (props: Record<string, never>) => unknown
   append?: (props: Record<string, never>) => unknown
+  loading?: (props: Record<string, never>) => unknown
 }>()
 
 const emit = defineEmits<{
@@ -135,6 +138,7 @@ const removeValue = (v: string) => {
         v-if="useTags"
         :options="options"
         :values="valueArray"
+        :loading="loading"
         :disabled="disabled"
         @remove="removeValue"
       />
@@ -190,6 +194,12 @@ const removeValue = (v: string) => {
           >*</span
         >
       </label>
+      <SSpinner
+        v-if="loading"
+        class="s-select__spinner"
+        size="sm"
+        :label="m.loading"
+      />
       <button
         v-if="showClear"
         type="button"
@@ -234,6 +244,15 @@ const removeValue = (v: string) => {
         @focusin="emit('contentFocusin', $event)"
       >
         <SelectViewport class="s-select__viewport">
+          <div
+            v-if="loading"
+            class="s-select__loading"
+          >
+            <slot name="loading">
+              <SSpinner size="sm" />
+              {{ m.loading }}
+            </slot>
+          </div>
           <SelectItem
             v-for="option in options"
             :key="option.value"

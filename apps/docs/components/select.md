@@ -16,6 +16,21 @@ const parcels = Array.from({ length: 999 }, (_, i) => ({
   value: String(i + 1),
 }))
 const parcelCount = ref('1')
+const cityOptions = [
+  { label: 'London', value: 'lon' },
+  { label: 'Paris', value: 'par' },
+]
+const remoteCities = ref(cityOptions)
+const remoteCity = ref('lon')
+const loadingCities = ref(false)
+
+async function reloadCities() {
+  loadingCities.value = true
+  remoteCities.value = []
+  await new Promise((resolve) => setTimeout(resolve, 1500))
+  remoteCities.value = cityOptions
+  loadingCities.value = false
+}
 </script>
 
 # Select
@@ -162,6 +177,76 @@ const cities = [
 ```
 
   </template>
+</Demo>
+
+## Loading options
+
+Choose **Reload cities** to clear the list temporarily. The field keeps its selection and shows
+a spinner. Open the list to see the loading row. The `#loading` slot replaces that row's contents.
+With `searchable`, this row takes the place of the empty message.
+
+`loading` keeps existing options selectable. While a label is missing, the field hides the raw
+value. If the request finishes without a match, the searchable field displays the value again.
+The application decides whether to clear it.
+
+<Demo>
+  <ClientOnly>
+    <SSelect
+      v-model="remoteCity"
+      label="Destination"
+      :options="remoteCities"
+      :loading="loadingCities"
+      searchable
+    />
+    <SButton
+      :disabled="loadingCities"
+      @click="reloadCities"
+    >
+      Reload cities
+    </SButton>
+  </ClientOnly>
+
+<template #code>
+
+```vue
+<script setup>
+import { ref } from 'vue'
+
+const cityOptions = [
+  { label: 'London', value: 'lon' },
+  { label: 'Paris', value: 'par' },
+]
+const remoteCities = ref(cityOptions)
+const remoteCity = ref('lon')
+const loadingCities = ref(false)
+
+async function reloadCities() {
+  loadingCities.value = true
+  remoteCities.value = []
+  await new Promise((resolve) => setTimeout(resolve, 1500))
+  remoteCities.value = cityOptions
+  loadingCities.value = false
+}
+</script>
+
+<template>
+  <SSelect
+    v-model="remoteCity"
+    label="Destination"
+    :options="remoteCities"
+    :loading="loadingCities"
+    searchable
+  />
+  <SButton
+    :disabled="loadingCities"
+    @click="reloadCities"
+  >
+    Reload cities
+  </SButton>
+</template>
+```
+
+</template>
 </Demo>
 
 ## Multiple selection (`multiple` / `use-tags`)

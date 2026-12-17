@@ -132,6 +132,10 @@ $tag-heights: (
     z-index: 1;
   }
 
+  &__spinner {
+    flex: none;
+  }
+
   // searchable mode: an input instead of the trigger.
   &__input {
     flex: 1;
@@ -278,5 +282,15 @@ $tag-heights: (
     font-size: var(--s-font-size-sm);
     color: var(--s-color-text-muted);
     text-align: center;
+  }
+
+  &__loading {
+    display: flex;
+    gap: var(--s-space-2);
+    align-items: center;
+    padding: var(--s-space-2) var(--s-space-3);
+    font-family: var(--s-font-sans);
+    font-size: var(--s-font-size-sm);
+    color: var(--s-color-text-muted);
   }
 }

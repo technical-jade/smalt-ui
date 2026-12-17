@@ -17,6 +17,7 @@ const props = withDefaults(defineProps<SSelectProps>(), {
   required: false,
   invalid: false,
   clearable: false,
+  loading: false,
   searchable: false,
   multiple: false,
   useTags: false,
@@ -79,6 +80,8 @@ defineSlots<{
   prepend?: (props: Record<string, never>) => unknown
   /** Content at the end of the field, inside the frame (icon, button). */
   append?: (props: Record<string, never>) => unknown
+  /** Replaces the spinner and loading message at the top of the list. */
+  loading?: (props: Record<string, never>) => unknown
 }>()
 
 /**
@@ -149,6 +152,7 @@ function focusControl() {
         :icon="p.icon"
         :aria-label="p.ariaLabel"
         :clearable="p.clearable"
+        :loading="p.loading"
         :clear-icon="p.clearIcon"
         :clear-label="p.clearLabel"
         :dropdown-icon="p.dropdownIcon"
@@ -174,6 +178,12 @@ function focusControl() {
         >
           <slot name="append" />
         </template>
+        <template
+          v-if="$slots.loading"
+          #loading
+        >
+          <slot name="loading" />
+        </template>
       </SelectCombobox>
       <SelectDropdown
         v-else
@@ -192,6 +202,7 @@ function focusControl() {
         :icon="p.icon"
         :aria-label="p.ariaLabel"
         :clearable="p.clearable"
+        :loading="p.loading"
         :clear-icon="p.clearIcon"
         :clear-label="p.clearLabel"
         :dropdown-icon="p.dropdownIcon"
@@ -213,6 +224,12 @@ function focusControl() {
           #append
         >
           <slot name="append" />
+        </template>
+        <template
+          v-if="$slots.loading"
+          #loading
+        >
+          <slot name="loading" />
         </template>
       </SelectDropdown>
       <!-- The form gets its own hidden select rather than Reka's: Reka assigns an array to
