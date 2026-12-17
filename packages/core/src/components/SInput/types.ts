@@ -108,6 +108,12 @@ export interface SInputProps extends SValidationProps<string | string[]> {
    */
   mask?: string
   /**
+   * Normalizes typed, pasted and external model values before applying the mask.
+   * The function can receive an already masked string and must be idempotent.
+   * Only applies with mask. Numeric mode skips this step.
+   */
+  maskPreProcess?: (value: string) => string
+  /**
    * With a mask: `v-model` holds the raw value without separators/literals (e.g. `9991234567`
    * instead of `(999) 123 - 4567`). By default the model contains the masked string.
    */

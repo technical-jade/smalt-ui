@@ -54,6 +54,7 @@ const props = defineProps<{
   showPasswordLabel?: string
   hidePasswordLabel?: string
   mask?: string
+  maskPreProcess?: (value: string) => string
   unmaskedValue?: boolean
   fillMask?: boolean | string
   numeric?: SInputNumeric
@@ -120,9 +121,13 @@ const maskEngine = computed(() =>
       : null,
 )
 // The input value is always the masked string (with `unmaskedValue` the model holds the raw one).
-const display = computed(() =>
-  maskEngine.value ? maskEngine.value.masked(model.value ?? '') : (model.value ?? ''),
-)
+const display = computed(() => {
+  const value = model.value ?? ''
+  if (!maskEngine.value) return value
+  // The Mask class bypasses the directive hook on external model updates.
+  const raw = !props.numeric && props.maskPreProcess ? props.maskPreProcess(value) : value
+  return maskEngine.value.masked(raw)
+})
 // The only way the model is written under a mask: masked by default, unmasked by the flag.
 const onMaska = (detail: MaskaDetail) => {
   /**
@@ -133,7 +138,8 @@ const onMaska = (detail: MaskaDetail) => {
 }
 const maskaDirectiveOptions = computed<MaskInputOptions | undefined>(() => {
   if (props.numeric) return { ...toNumericMaskaOptions(props.numeric), onMaska }
-  return props.mask ? { ...toMaskaOptions(props.mask), onMaska } : undefined
+  if (!props.mask) return undefined
+  return { ...toMaskaOptions(props.mask), preProcess: props.maskPreProcess, onMaska }
 })
 
 // Mask and numeric share the Maska branch: both format the value and write the model in onMaska.

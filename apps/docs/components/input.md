@@ -19,6 +19,11 @@ const fillCard = ref('')
 const secret = ref('correct horse')
 const workEmail = ref('')
 const skills = ref([])
+const phone = ref('')
+function normalizePhone(value) {
+  const digits = value.replace(/\D/g, '')
+  return digits.length === 11 && digits.startsWith('8') ? digits.slice(1) : value
+}
 </script>
 
 # Input
@@ -724,6 +729,53 @@ const birth = ref('')
 ```
 
   </template>
+</Demo>
+
+### Pre-processing the value
+
+Paste `8 999 123-45-67` into the field. The function removes the local prefix before the mask
+formats the number as `+7 (999) 123 45 67`. Check the full digit count first. A simple `/^8/`
+would also strip the first keystroke or the leading digit of an 800 area code.
+
+`mask-pre-process` runs on typing, pasting and updates from `v-model`. It can receive an already
+formatted number, so applying it twice should give the same result. Numeric mode skips it.
+
+<Demo>
+  <SInput
+    v-model="phone"
+    label="Contact phone"
+    type="tel"
+    autocomplete="tel"
+    mask="+7 (###) ### ## ##"
+    :mask-pre-process="normalizePhone"
+  />
+
+<template #code>
+
+```vue
+<script setup>
+import { ref } from 'vue'
+
+const phone = ref('')
+function normalizePhone(value) {
+  const digits = value.replace(/\D/g, '')
+  return digits.length === 11 && digits.startsWith('8') ? digits.slice(1) : value
+}
+</script>
+
+<template>
+  <SInput
+    v-model="phone"
+    label="Contact phone"
+    type="tel"
+    autocomplete="tel"
+    mask="+7 (###) ### ## ##"
+    :mask-pre-process="normalizePhone"
+  />
+</template>
+```
+
+</template>
 </Demo>
 
 ### Raw value and letters

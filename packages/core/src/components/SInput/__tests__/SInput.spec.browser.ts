@@ -8,6 +8,25 @@ import { SInput } from '../index'
  * harmless there even if it took the focus away from the field or sent the caret to the start.
  */
 describe('SInput · browser', () => {
+  it('allows edits after normalizing a pasted phone number', async () => {
+    const { container } = render(SInput, {
+      props: {
+        label: 'Phone',
+        mask: '+7 (###) ### ## ##',
+        maskPreProcess: (value: string) => {
+          const digits = value.replace(/\D/g, '')
+          return digits.length === 11 && digits.startsWith('8') ? digits.slice(1) : value
+        },
+      },
+    })
+    const input = container.querySelector('input')!
+    await userEvent.fill(input, '8 999 123-45-67')
+    expect(input.value).toBe('+7 (999) 123 45 67')
+    await userEvent.click(input)
+    await userEvent.keyboard('{End}{Backspace}')
+    expect(input.value).toBe('+7 (999) 123 45 6')
+  })
+
   it('the reveal toggle leaves focus in the field', async () => {
     const { container } = render(SInput, {
       props: { label: 'Password', type: 'password', revealable: true, modelValue: 'secret' },

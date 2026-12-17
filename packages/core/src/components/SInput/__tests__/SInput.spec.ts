@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/vue'
+import { nextTick } from 'vue'
 import { SInput } from '../index'
 import { InputTagsAsync } from '../InputTagsAsync'
 
@@ -249,6 +250,67 @@ describe('SInput · mask', () => {
     })
     await fireEvent.update(screen.getByLabelText('Phone'), '9991234567')
     expect(emitted()['update:modelValue']?.at(-1)).toEqual(['(999) 123 - 4567'])
+  })
+
+  describe('mask-pre-process', () => {
+    // An initial 8 can also be the first digit of an area code.
+    const dropLocalPrefix = (value: string) => {
+      const digits = value.replace(/\D/g, '')
+      return digits.length === 11 && digits.startsWith('8') ? digits.slice(1) : value
+    }
+    const phone = {
+      label: 'Phone',
+      mask: '+7 (###) ### ## ##',
+      maskPreProcess: dropLocalPrefix,
+    }
+
+    it('normalizes a pasted number before masking', async () => {
+      const { emitted } = render(SInput, { props: { ...phone, modelValue: '' } })
+      const input = screen.getByLabelText('Phone') as HTMLInputElement
+      await fireEvent.update(input, '8 999 123-45-67')
+      expect(input.value).toBe('+7 (999) 123 45 67')
+      expect(emitted('update:modelValue')?.at(-1)).toEqual(['+7 (999) 123 45 67'])
+    })
+
+    it('preserves international numbers and the 800 area code', async () => {
+      render(SInput, { props: { ...phone, modelValue: '' } })
+      const input = screen.getByLabelText('Phone') as HTMLInputElement
+      await fireEvent.update(input, '+79991234567')
+      expect(input.value).toBe('+7 (999) 123 45 67')
+      await fireEvent.update(input, '8001234567')
+      expect(input.value).toBe('+7 (800) 123 45 67')
+    })
+
+    it('normalizes an external model value', async () => {
+      render(SInput, { props: { ...phone, modelValue: '89991234567' } })
+      await nextTick()
+      expect(screen.getByLabelText('Phone')).toHaveValue('+7 (999) 123 45 67')
+    })
+
+    it('emits the normalized digits with unmasked-value', async () => {
+      const { emitted } = render(SInput, {
+        props: { ...phone, unmaskedValue: true, modelValue: '' },
+      })
+      await fireEvent.update(screen.getByLabelText('Phone'), '89991234567')
+      expect(emitted('update:modelValue')?.at(-1)).toEqual(['9991234567'])
+    })
+
+    it('hides the fill-mask tail once all digits are present', async () => {
+      const { container } = render(SInput, { props: { ...phone, fillMask: true, modelValue: '' } })
+      const tail = container.querySelector('.s-input__ghost-tail')!
+      expect(tail).toHaveTextContent('+7 (___) ___ __ __')
+      const input = screen.getByLabelText('Phone') as HTMLInputElement
+      await fireEvent.update(input, '8 999 123-45-67')
+      expect(input.value).toBe('+7 (999) 123 45 67')
+      expect(tail.textContent).toBe('')
+    })
+
+    it('skips preprocessing in numeric mode', async () => {
+      const maskPreProcess = vi.fn((value: string) => value)
+      render(SInput, { props: { label: 'Amount', numeric: true, maskPreProcess, modelValue: '5' } })
+      await fireEvent.update(screen.getByLabelText('Amount'), '12')
+      expect(maskPreProcess).not.toHaveBeenCalled()
+    })
   })
 
   it('unmasked-value: the model holds the raw value without separators', async () => {

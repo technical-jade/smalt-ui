@@ -175,6 +175,7 @@ const tags = computed<string[]>({
         :show-password-label="p.showPasswordLabel"
         :hide-password-label="p.hidePasswordLabel"
         :mask="p.mask"
+        :mask-pre-process="p.maskPreProcess"
         :unmasked-value="p.unmaskedValue"
         :fill-mask="p.fillMask"
         :numeric="numeric"
