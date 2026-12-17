@@ -21,8 +21,8 @@
     "test:dist": "pnpm build:docs:dist && playwright test playwright/console.spec.ts",
     "lint": "eslint . && pnpm --filter docs audit:demos",
     "lint:fix": "eslint . --fix",
-    "format": "prettier --write .",
-    "format:check": "prettier --check .",
+    "format": "prettier --write . --ignore-path .gitignore --ignore-path .prettierignore --ignore-path .prettierignore.local",
+    "format:check": "prettier --check . --ignore-path .gitignore --ignore-path .prettierignore --ignore-path .prettierignore.local",
     "typecheck": "pnpm -r typecheck",
     "size": "pnpm --filter @smalt-ui/core size",
     "lint:pkg": "pnpm --filter @smalt-ui/core lint:pkg",
@@ -36,7 +36,10 @@
     "pre-commit": "pnpm lint-staged"
   },
   "lint-staged": {
-    "*.{js,ts,mts,vue}": "eslint --fix",
+    "*.{js,ts,mts,vue}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
     "*.{json,md,css,yaml,yml}": "prettier --write"
   },
   "devDependencies": {
