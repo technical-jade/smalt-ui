@@ -186,7 +186,7 @@ describe('SSelect · browser', () => {
     const firstMatch = await screen.findByRole('option', { name: `${longLabel} 0` })
     const secondMatch = await screen.findByRole('option', { name: `${longLabel} 20` })
     await expectAdjacent(firstMatch, secondMatch)
-    // Reka highlights the first result again on the next frame and would override ArrowDown.
+    // Reka highlights the first result again on the next frame. See UPSTREAM_ISSUES.md.
     await new Promise(requestAnimationFrame)
     await userEvent.keyboard('{ArrowDown}{Enter}')
     expect(input).toHaveValue(`${longLabel} 20`)

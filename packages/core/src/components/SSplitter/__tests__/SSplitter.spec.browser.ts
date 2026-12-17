@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { render, screen } from '@testing-library/vue'
 import { userEvent } from 'vitest/browser'
 import { SSplitter } from '../index'
@@ -44,7 +44,10 @@ describe('SSplitter · browser', () => {
       [...container.querySelectorAll('.s-splitter__panel')].find((el) => el.textContent === text)
     const before = panelOf('C')!
     const id = before.getAttribute('data-panel-id')
+    // Reka normalizes the original 20% and 50% sizes. See UPSTREAM_ISSUES.md.
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     await rerender({ panels: [panels[0], panels[2]] })
+    warn.mockRestore()
     const after = panelOf('C')!
     expect(after).toBe(before)
     expect(after.getAttribute('data-panel-id')).toBe(id)

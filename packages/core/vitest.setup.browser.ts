@@ -21,6 +21,16 @@ window.addEventListener('error', (event) => {
   if (String(event.message).includes('ResizeObserver loop')) resizeObserverLoops.push(event.message)
 })
 
+/**
+ * See UPSTREAM_ISSUES.md for the Vue compiler warning in browser tests.
+ * The upstream canary checks whether this filter is still needed.
+ */
+const KNOWN_WARNING = '[@vue/compiler-core] decodeEntities option is passed'
+const consoleWarn = console.warn
+console.warn = (...args: unknown[]) => {
+  if (!String(args[0]).startsWith(KNOWN_WARNING)) consoleWarn(...args)
+}
+
 afterEach(() => {
   cleanup()
   const loops = resizeObserverLoops.splice(0)
