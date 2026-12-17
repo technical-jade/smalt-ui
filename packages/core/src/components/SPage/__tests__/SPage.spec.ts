@@ -2,8 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { render, screen } from '@testing-library/vue'
 import { SPage } from '../index'
 
-const content = (container: Element) =>
-  container.querySelector<HTMLElement>('.s-page__content')!
+const content = (container: Element) => container.querySelector<HTMLElement>('.s-page__content')!
 
 describe('SPage', () => {
   it('is the main landmark and renders the content', () => {
