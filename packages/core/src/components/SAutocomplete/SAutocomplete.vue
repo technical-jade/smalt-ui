@@ -425,12 +425,14 @@ function clear() {
         <ComboboxPortal>
           <!-- Focus stays in the input: otherwise a mouse selection moves it to an item that
                disappears right away with the updated list. -->
+          <!-- See SSelect/SelectDropdown.vue for frame-based positioning. -->
           <ComboboxContent
             class="s-autocomplete__content"
             :class="{ 's-autocomplete__content--square': p.square }"
             :style="contentStyle"
             position="popper"
             :side-offset="4"
+            update-position-strategy="always"
             @mousedown.prevent
           >
             <ComboboxViewport class="s-autocomplete__viewport">

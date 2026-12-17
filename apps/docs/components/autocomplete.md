@@ -413,6 +413,8 @@ removes the shadow of the panel, and `elevation` (0-5) sets its level.
 
 ## Panel width and opening
 
+The panel follows the field throughout the opening animation of a dialog or drawer.
+
 The panel is as wide as the field, and long suggestions wrap onto the next line. `max-width` lets
 the panel grow with the longest suggestion up to the given limit (a CSS length or a number of
 pixels). The panel is never narrower than the field and never goes past the window edge.

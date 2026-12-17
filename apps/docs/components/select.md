@@ -723,6 +723,8 @@ const cities = [
 
 ## Width
 
+The list follows the field as a dialog or drawer opens, including during the entry animation.
+
 The border takes the parent's width and shrinks with it — in a narrow grid column the select does
 not overflow its boundary. If you still need a minimum, set it with a variable:
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { render, screen } from '@testing-library/vue'
 import { userEvent } from 'vitest/browser'
-import { SDialog, SDrawer, SPopover, SSelect } from '../index'
+import { SAutocomplete, SDialog, SDrawer, SPopover, SSelect } from '../index'
 
 const options = [
   { label: 'Alpha', value: 'a' },
@@ -27,6 +27,27 @@ describe('a select list opens above the layer it is in', () => {
       template: `${open}<SSelect :options="options" aria-label="Letter" /></${name}>`,
     })
     // From the keyboard: a click inside the open popover times out waiting for it to settle.
+    ;(await screen.findByRole('combobox', { name: 'Letter' })).focus()
+    await userEvent.keyboard('{ArrowDown}')
+    const option = await screen.findByRole('option', { name: 'Beta' })
+    expect(option.contains(hit(option))).toBe(true)
+  })
+})
+
+/**
+ * The opening animation changes the field width on each frame.
+ * vitest.setup.browser.ts catches observer loops even when the list stays clickable.
+ */
+describe('lists inside a scaling dialog', () => {
+  it.each([
+    ['SSelect searchable', '<SSelect :options="options" searchable aria-label="Letter" />'],
+    ['SAutocomplete', '<SAutocomplete :options="options" aria-label="Letter" />'],
+  ])('%s', async (_, field) => {
+    render({
+      components: { SAutocomplete, SDialog, SSelect },
+      setup: () => ({ options }),
+      template: `<SDialog open title="Choose">${field}</SDialog>`,
+    })
     ;(await screen.findByRole('combobox', { name: 'Letter' })).focus()
     await userEvent.keyboard('{ArrowDown}')
     const option = await screen.findByRole('option', { name: 'Beta' })

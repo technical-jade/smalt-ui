@@ -234,12 +234,16 @@ const removeValue = (v: string) => {
       <!-- body-lock is off: by default (bodyLock=true) Reka Select locks body scroll and
            compensates for the scrollbar with padding, which shifts the layout like a modal.
            Popover/Combobox/DropdownMenu do not lock body; Select is aligned with them. -->
+      <!-- The list tracks the field width. During a scale animation, Floating UI can
+           resize the list inside a ResizeObserver callback and trigger a loop.
+           Frame updates apply the width before the next measurement. -->
       <SelectContent
         class="s-select__content"
         :class="{ 's-select__content--square': square }"
         :style="contentStyle"
         position="popper"
         :side-offset="4"
+        update-position-strategy="always"
         :body-lock="false"
         @focusin="emit('contentFocusin', $event)"
       >

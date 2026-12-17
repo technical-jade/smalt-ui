@@ -12,7 +12,20 @@ import './src/styles/index.scss'
 
 expect.extend(axeMatchers)
 
-afterEach(() => cleanup())
+/**
+ * Vitest logs observer loops without failing the test. Browsers report them
+ * to window.onerror, so they also reach application error monitoring.
+ */
+const resizeObserverLoops: string[] = []
+window.addEventListener('error', (event) => {
+  if (String(event.message).includes('ResizeObserver loop')) resizeObserverLoops.push(event.message)
+})
+
+afterEach(() => {
+  cleanup()
+  const loops = resizeObserverLoops.splice(0)
+  if (loops.length) throw new Error(`ResizeObserver loop during test: ${loops.length}`)
+})
 
 /**
  * There are intentionally no ResizeObserver or pointer capture polyfills here: a real browser has

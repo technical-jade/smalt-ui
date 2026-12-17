@@ -242,6 +242,7 @@ function measureOption(
     </ComboboxAnchor>
 
     <ComboboxPortal>
+      <!-- See SelectDropdown.vue for frame-based positioning. -->
       <ComboboxContent
         class="s-select__content"
         :class="{ 's-select__content--square': square }"
@@ -249,6 +250,7 @@ function measureOption(
         position="popper"
         align="start"
         :side-offset="4"
+        update-position-strategy="always"
         @focusin="emit('contentFocusin', $event)"
       >
         <ComboboxViewport class="s-select__viewport">
