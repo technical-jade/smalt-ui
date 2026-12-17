@@ -128,6 +128,26 @@ describe('SSelect', () => {
 })
 
 describe('SSelect · searchable', () => {
+  it('shows the label when options arrive after the selected value', async () => {
+    const { rerender } = render(SSelect, {
+      props: { options: [], searchable: true, ariaLabel: 'City', modelValue: 'la' },
+    })
+    const input = screen.getByRole('combobox') as HTMLInputElement
+    expect(input.value).toBe('la')
+    await rerender({ options })
+    expect(input.value).toBe('Los Angeles')
+  })
+
+  it('keeps the query when options arrive', async () => {
+    const { rerender } = render(SSelect, {
+      props: { options: [], searchable: true, ariaLabel: 'City', modelValue: 'la' },
+    })
+    const input = screen.getByRole('combobox') as HTMLInputElement
+    await fireEvent.update(input, 'Chic')
+    await rerender({ options })
+    expect(input.value).toBe('Chic')
+  })
+
   it('renders an input with a placeholder instead of the trigger', () => {
     render(SSelect, {
       props: { options, searchable: true, label: 'City', placeholder: 'Search cities' },

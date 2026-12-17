@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import {
   ComboboxAnchor,
   ComboboxContent,
@@ -76,6 +76,18 @@ const label = (v: string) =>
   props.options?.find((o) => o.value === v)?.label ?? (props.loading ? '' : v)
 // Single mode: the field shows the selected option's label, not its value.
 const displayValue = (val: string) => (val ? label(val) : '')
+
+/**
+ * Reka refreshes the input on model changes. Options can arrive independently,
+ * so only replace the old label if the user has left it untouched.
+ */
+const selectedLabel = computed(() =>
+  isMultiple.value || typeof model.value !== 'string' ? '' : displayValue(model.value),
+)
+const searchTerm = ref(selectedLabel.value)
+watch(selectedLabel, (next, prev) => {
+  if (searchTerm.value === prev) searchTerm.value = next
+})
 const commaText = computed(() => valueArray.value.map(label).filter(Boolean).join(', '))
 
 // An empty string means "nothing selected" (see SelectDropdown).
@@ -155,6 +167,7 @@ const removeValue = (v: string) => {
         v-bind="controlAttrs"
         :id="fieldId"
         ref="input"
+        v-model="searchTerm"
         class="s-select__input"
         :placeholder="placeholder"
         :display-value="isMultiple ? undefined : displayValue"

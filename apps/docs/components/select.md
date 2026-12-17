@@ -135,10 +135,11 @@ const plans = [
 
 The `searchable` prop turns the select into an autocomplete field: an input renders instead of the
 trigger, and the list narrows down to the typed query (keyboard navigation, the
-`combobox`/`listbox`/`option` roles). After a pick, the field shows the label of the option. The arrow button at the end expands the
-whole list; its accessible name is "Show options" (changed with `show-options-label`). When no
-option matches, the list shows "No results found" (from the locale dictionary); `empty-text` sets
-another text.
+`combobox`/`listbox`/`option` roles). After a pick, the field shows the label of the option. If the
+options arrive after the value, the label appears as soon as its option arrives. The arrow button at
+the end expands the whole list; its accessible name is "Show options" (changed with
+`show-options-label`). When no option matches, the list shows "No results found" (from the locale
+dictionary); `empty-text` sets another text.
 
 <Demo>
   <ClientOnly>
