@@ -267,6 +267,12 @@ $tag-heights: (
     cursor: pointer;
     user-select: none;
     @include tools.interactive-item;
+
+    &--virtual {
+      box-sizing: border-box;
+      inline-size: 100%;
+      overflow-wrap: anywhere;
+    }
   }
 
   &__indicator {

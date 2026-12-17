@@ -84,6 +84,114 @@ describe('SSelect · browser', () => {
     expect(rendered).toBeLessThan(many.length)
   })
 
+  it.each([false, true])(
+    'aligns a wide list with the field start (searchable %s)',
+    async (searchable) => {
+      const { container } = render(() =>
+        h('div', { style: 'width: 171px; margin-inline-start: 120px' }, [
+          h(SSelect, {
+            options: [{ label: 'Community garden association access road', value: '1' }],
+            ariaLabel: 'Street type',
+            searchable,
+          }),
+        ]),
+      )
+      await userEvent.click(
+        searchable
+          ? screen.getByRole('button', { name: 'Show options' })
+          : screen.getByRole('combobox'),
+      )
+      const control = container.querySelector('.s-select__control')!
+      await screen.findByRole('listbox')
+      const content = document.querySelector('.s-select__content')!
+      expect(content.getBoundingClientRect().width).toBeGreaterThan(171)
+      await expect
+        .poll(() =>
+          Math.abs(content.getBoundingClientRect().left - control.getBoundingClientRect().left),
+        )
+        .toBeLessThan(1)
+    },
+  )
+
+  it.each([false, undefined])(
+    'keeps long options from overlapping (virtualize %s)',
+    async (virtualize) => {
+      const longLabel = 'Community garden association private access road'
+      const streets = Array.from({ length: 118 }, (_, index) => ({
+        label: index % 20 === 0 ? longLabel : `Lane ${index}`,
+        value: String(index),
+      }))
+      render(() =>
+        h('div', { style: 'width: 171px' }, [
+          h(SSelect, {
+            options: streets,
+            ariaLabel: 'Street type',
+            searchable: true,
+            virtualize,
+          }),
+        ]),
+      )
+      await userEvent.click(screen.getByRole('button', { name: 'Show options' }))
+      const first = (await screen.findAllByRole('option', { name: longLabel }))[0]!
+      if (virtualize === false) {
+        document.querySelector<HTMLElement>('.s-select__content')!.style.maxInlineSize = '171px'
+      }
+      const next = screen.getByRole('option', { name: 'Lane 1' })
+      await expect.poll(() => first.getBoundingClientRect().height).toBeGreaterThan(40)
+      await expect
+        .poll(() => next.getBoundingClientRect().top - first.getBoundingClientRect().bottom)
+        .toBeGreaterThanOrEqual(-0.5)
+      await userEvent.click(next)
+      expect(screen.getByRole('combobox')).toHaveValue('Lane 1')
+    },
+  )
+
+  it('remeasures rows after resizing, scrolling and filtering', async () => {
+    const longLabel = 'Community garden association private access road'
+    const streets = Array.from({ length: 118 }, (_, index) => ({
+      label: index % 20 === 0 || index === 116 ? `${longLabel} ${index}` : `Lane ${index}`,
+      value: String(index),
+    }))
+    const { container } = render(() =>
+      h('div', { style: 'width: 171px' }, [
+        h(SSelect, { options: streets, ariaLabel: 'Street type', searchable: true }),
+      ]),
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Show options' }))
+    const first = await screen.findByRole('option', { name: `${longLabel} 0` })
+    const second = screen.getByRole('option', { name: 'Lane 1' })
+    const expectAdjacent = (first: Element, second: Element) =>
+      expect
+        .poll(() =>
+          Math.abs(second.getBoundingClientRect().top - first.getBoundingClientRect().bottom),
+        )
+        .toBeLessThan(1)
+
+    await expectAdjacent(first, second)
+    const narrowHeight = first.getBoundingClientRect().height
+    const wrapper = container.firstElementChild as HTMLElement
+    wrapper.style.width = '280px'
+    await expect.poll(() => first.getBoundingClientRect().height).toBeLessThan(narrowHeight)
+    await expectAdjacent(first, second)
+
+    const viewport = document.querySelector('.s-select__viewport')!
+    viewport.scrollTop = viewport.scrollHeight
+    const penultimate = await screen.findByRole('option', { name: `${longLabel} 116` })
+    const last = screen.getByRole('option', { name: 'Lane 117' })
+    await expectAdjacent(penultimate, last)
+
+    const input = screen.getByRole('combobox')
+    await userEvent.click(input)
+    await userEvent.fill(input, 'community')
+    const firstMatch = await screen.findByRole('option', { name: `${longLabel} 0` })
+    const secondMatch = await screen.findByRole('option', { name: `${longLabel} 20` })
+    await expectAdjacent(firstMatch, secondMatch)
+    // Reka highlights the first result again on the next frame and would override ArrowDown.
+    await new Promise(requestAnimationFrame)
+    await userEvent.keyboard('{ArrowDown}{Enter}')
+    expect(input).toHaveValue(`${longLabel} 20`)
+  })
+
   describe('searching virtualized options', () => {
     const streets = Array.from({ length: 120 }, (_, i) => ({
       label: i === 70 ? 'Oak Street' : `Option ${i + 1}`,

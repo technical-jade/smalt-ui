@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, ref, watch, type ComponentPublicInstance } from 'vue'
 import {
   ComboboxAnchor,
   ComboboxContent,
@@ -114,6 +114,19 @@ const clear = () => {
 }
 const removeValue = (v: string) => {
   model.value = valueArray.value.filter((x) => x !== v)
+}
+
+function measureOption(
+  item: Element | ComponentPublicInstance | null,
+  start: number,
+  measure: (element: Element | null) => void,
+) {
+  const element = (item as ComponentPublicInstance | null)?.$el as HTMLElement | undefined
+  if (element) {
+    // ListboxItem memoizes its root and can miss the new virtual offset.
+    element.style.transform = `translateY(${start}px)`
+  }
+  measure(element ?? null)
 }
 </script>
 
@@ -234,6 +247,7 @@ const removeValue = (v: string) => {
         :class="{ 's-select__content--square': square }"
         :style="contentStyle"
         position="popper"
+        align="start"
         :side-offset="4"
         @focusin="emit('contentFocusin', $event)"
       >
@@ -260,13 +274,14 @@ const removeValue = (v: string) => {
             :options="options"
           >
             <ComboboxVirtualizer
-              v-slot="{ option }"
+              v-slot="{ option, virtualItem, virtualizer }"
               :options="visibleOptions"
               :estimate-size="40"
               :text-content="(o: SSelectOption) => o.label"
             >
               <ComboboxItem
-                class="s-select__item"
+                :ref="(item) => measureOption(item, virtualItem.start, virtualizer.measureElement)"
+                class="s-select__item s-select__item--virtual"
                 :value="option.value"
                 :disabled="option.disabled"
               >

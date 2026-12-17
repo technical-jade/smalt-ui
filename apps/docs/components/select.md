@@ -605,7 +605,8 @@ are kept in the DOM, so opening the list does not freeze the tab. It is controll
 `virtualize` prop (`true`/`false` is an explicit choice, a number is a custom threshold). Open the
 list below and look in the inspector: there are a couple dozen nodes, not a thousand.
 
-Search ignores case at any list length, including virtualized lists.
+Search ignores case at any list length. Long labels wrap in virtual rows, even when the field
+changes width. A wider search list lines up with the start of the field.
 
 <Demo>
   <ClientOnly>
