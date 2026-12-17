@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 import { render } from '@testing-library/vue'
 import { nextTick } from 'vue'
 import type { Component } from 'vue'
@@ -19,6 +19,9 @@ import {
   SSwitch,
   STimeField,
 } from '../index'
+import { InputTagsAsync } from '../components/SInput/InputTagsAsync'
+
+beforeAll(() => InputTagsAsync.__asyncLoader?.())
 
 const options = [
   { label: 'One', value: 'one' },

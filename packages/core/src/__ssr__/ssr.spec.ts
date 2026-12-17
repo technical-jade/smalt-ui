@@ -38,6 +38,17 @@ afterEach(() => {
   warnSpy.mockRestore()
 })
 
+describe('SInput with use-tags', () => {
+  it('renders tags in the initial server response', async () => {
+    const app = createSSRApp({
+      render: () => h(components.SInput, { useTags: true, modelValue: ['vue'], label: 'Stack' }),
+    })
+    const html = await renderToString(app)
+    expect(html).toContain('s-input__tags-field')
+    expect(html).toContain('vue')
+  })
+})
+
 describe('SSR · public components', () => {
   for (const [name, component] of Object.entries(all)) {
     const skip = SSR_SKIP[name]

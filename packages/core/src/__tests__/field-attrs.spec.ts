@@ -1,7 +1,10 @@
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 import { render } from '@testing-library/vue'
 import type { Component } from 'vue'
 import { SAutocomplete, SColorField, SInput, SNumberField, SSelect, STextarea } from '../index'
+import { InputTagsAsync } from '../components/SInput/InputTagsAsync'
+
+beforeAll(() => InputTagsAsync.__asyncLoader?.())
 
 const options = [{ label: 'One', value: 'one' }]
 

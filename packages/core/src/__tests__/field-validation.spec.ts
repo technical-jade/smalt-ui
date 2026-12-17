@@ -1,9 +1,12 @@
-import { describe, expect, it, onTestFinished, vi } from 'vitest'
+import { beforeAll, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { fireEvent, render } from '@testing-library/vue'
 import { flushPromises, mount } from '@vue/test-utils'
 import { ref, type Component } from 'vue'
 import { CalendarDate, Time } from '@internationalized/date'
 import * as lib from '../index'
+import { InputTagsAsync } from '../components/SInput/InputTagsAsync'
+
+beforeAll(() => InputTagsAsync.__asyncLoader?.())
 
 const rule = () => 'Rule error'
 

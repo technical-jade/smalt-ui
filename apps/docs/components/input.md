@@ -793,6 +793,10 @@ each tag is an [`STag`](/components/tag) chip with a remove button (accessible n
 changed with `remove-tag-label`). `duplicate` allows identical tags, `max` limits their number,
 and `add-on-paste` (on by default) turns pasted text into tags, splitting it at commas.
 
+The client loads tag support in a separate chunk on first use. While it loads, the empty field
+frame holds its place. Server-rendered HTML already includes the tags. In client tests, wait for
+a tag with `findByText` because `flushPromises` can finish before the chunk arrives.
+
 From the keyboard: `Backspace` at the empty start of the field selects the last tag, and another
 `Backspace` or `Delete` removes the selected one; `←` and `→` move the selection between tags. Inside a `<form>` the tags are submitted under `name` as
 `name[0]`, `name[1]`, …, and `required` passes once there is at least one tag. The props `type`,

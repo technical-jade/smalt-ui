@@ -2,7 +2,7 @@
 import { computed, useTemplateRef, type ComponentPublicInstance } from 'vue'
 import { SFormField } from '../SFormField'
 import InputText from './InputText.vue'
-import InputTags from './InputTags.vue'
+import { InputTagsAsync } from './InputTagsAsync'
 import { useDefaults } from '../../composables'
 import { useFieldAttrs } from '../../internal/useFieldAttrs'
 import { useFieldFocus } from '../../internal/useFieldFocus'
@@ -117,7 +117,7 @@ const tags = computed<string[]>({
         floatingLabel: fieldFloating,
       }"
     >
-      <InputTags
+      <InputTagsAsync
         v-if="p.useTags"
         v-model="tags"
         :field-id="fieldId"
@@ -146,7 +146,7 @@ const tags = computed<string[]>({
         >
           <slot name="append" />
         </template>
-      </InputTags>
+      </InputTagsAsync>
       <InputText
         v-else
         v-model="text"

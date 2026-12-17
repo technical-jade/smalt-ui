@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { render } from '@testing-library/vue'
 import { userEvent } from 'vitest/browser'
 import { ref, type Component } from 'vue'
@@ -22,6 +22,9 @@ import {
   STimeField,
   required,
 } from '../index'
+import { InputTagsAsync } from '../components/SInput/InputTagsAsync'
+
+beforeAll(() => InputTagsAsync.__asyncLoader?.())
 
 const options = [{ label: 'One', value: 'one' }]
 const radios = [

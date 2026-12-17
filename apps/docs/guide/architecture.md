@@ -42,6 +42,9 @@ The package is marked `sideEffects: ["*.css"]` and built with `preserveModules`,
 components are **tree-shaken**: you pay only for what you import. The `SUI` plugin (registers all
 components globally) is convenient, but for the smallest bundle import components one by one.
 
+Some features load on demand. For example, `SInput` downloads the chunk for tag editing only
+when a field first uses `use-tags`.
+
 ## Component composition
 
 Complex components reuse simpler ones as ready-made S-components instead of pulling in the

@@ -1,6 +1,9 @@
-import { describe, expect, it, vi } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/vue'
 import { SInput } from '../index'
+import { InputTagsAsync } from '../InputTagsAsync'
+
+beforeAll(() => InputTagsAsync.__asyncLoader?.())
 
 describe('SInput', () => {
   it('links the label to the field', () => {

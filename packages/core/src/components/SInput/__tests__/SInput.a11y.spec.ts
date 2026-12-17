@@ -1,7 +1,10 @@
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 import { fireEvent, render } from '@testing-library/vue'
 import { axe } from 'vitest-axe'
 import { SInput } from '../index'
+import { InputTagsAsync } from '../InputTagsAsync'
+
+beforeAll(() => InputTagsAsync.__asyncLoader?.())
 
 describe('SInput · a11y', () => {
   it('has no violations with a label', async () => {
