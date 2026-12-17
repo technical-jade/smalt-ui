@@ -244,6 +244,31 @@ describe('SInput · tags mode (use-tags)', () => {
 })
 
 describe('SInput · mask', () => {
+  it.each(['tel', 'search', 'url', 'password'])('preserves type="%s" with a mask', (type) => {
+    render(SInput, { props: { label: 'Field', mask: '(###) ###', type } })
+    expect(screen.getByLabelText('Field').getAttribute('type')).toBe(type)
+  })
+
+  it.each(['text', 'tel', 'search', 'url', 'password', 'email', 'number'])(
+    'renders a text field in numeric mode even with type="%s"',
+    (type) => {
+      render(SInput, { props: { label: 'Code', numeric: true, type } })
+      const field = screen.getByLabelText('Code')
+      expect(field).toHaveAttribute('type', 'text')
+      expect(field).toHaveAttribute('inputmode', 'numeric')
+    },
+  )
+
+  it('preserves tel with fill-mask', () => {
+    render(SInput, { props: { label: 'Field', mask: '(###) ###', fillMask: true, type: 'tel' } })
+    expect(screen.getByLabelText('Field').getAttribute('type')).toBe('tel')
+  })
+
+  it.each(['email', 'number'])('falls back to text for a masked %s input', (type) => {
+    render(SInput, { props: { label: 'Field', mask: '(###) ###', type } })
+    expect(screen.getByLabelText('Field').getAttribute('type')).toBe('text')
+  })
+
   it('formats input and emits the masked value', async () => {
     const { emitted } = render(SInput, {
       props: { label: 'Phone', mask: '(###) ### - ####', modelValue: '' },

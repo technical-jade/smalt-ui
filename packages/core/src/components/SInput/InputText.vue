@@ -146,6 +146,15 @@ const maskaDirectiveOptions = computed<MaskInputOptions | undefined>(() => {
 const masked = computed(() => !!props.mask || !!props.numeric)
 
 /**
+ * Maska moves the caret with setSelectionRange, which throws on email and number inputs.
+ * Preserve compatible types so mobile browsers can choose the right keyboard.
+ */
+const MASKABLE_TYPES = new Set(['text', 'tel', 'search', 'url', 'password'])
+const maskedType = computed(() =>
+  inputType.value && MASKABLE_TYPES.has(inputType.value) ? inputType.value : 'text',
+)
+
+/**
  * Maska does not enforce min/max. The value is clamped on `change`, not on every keystroke:
  * otherwise with `min: 10` the first digit could never be typed — it would become `10` at once.
  */
@@ -259,7 +268,7 @@ const maskedAttrs = computed(() =>
         ref="field"
         v-maska="maskaDirectiveOptions"
         class="s-input__field"
-        type="text"
+        :type="maskedType"
         :value="display"
         v-bind="maskedAttrs"
       />
@@ -271,14 +280,12 @@ const maskedAttrs = computed(() =>
         ><span class="s-input__ghost-tail">{{ ghostTail }}</span>
       </div>
     </div>
-    <!-- Masked input: Maska formats the value and keeps the caret; the model is written in onMaska.
-         The type is fixed to text (brackets/spaces are incompatible with number/email). -->
     <input
       v-else-if="masked"
       ref="field"
       v-maska="maskaDirectiveOptions"
       class="s-input__field"
-      type="text"
+      :type="maskedType"
       :value="display"
       v-bind="maskedAttrs"
     />

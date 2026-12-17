@@ -468,8 +468,8 @@ appear in the field, rather than being removed after typing. `true` means intege
 precision and bounds. `v-model` holds a normalized string (dot as the decimal separator, no group
 separators), so `Number(value)` always works, while the field shows the locale's usual formatting.
 
-It also sets `inputmode`, so phones open a numeric keyboard. With `numeric` the `mask` and
-`fill-mask` props are ignored.
+Numeric mode always renders `type="text"` and sets `inputmode` so phones open a numeric keyboard.
+With `numeric` the `mask` and `fill-mask` props are ignored.
 
 <Demo>
   <SInput label="Quantity" :numeric="true" placeholder="0" suffix="pcs" :floating-label="false" />
@@ -662,6 +662,10 @@ the field and keeps it visible while typing (`__/__/____`). Tokens, named masks 
 listed in the [API table](#api) below. The letter tokens (`S`, `N`, `A`/`a`, `X`/`x`) accept a
 letter of any script, not only Latin: a license plate mask `A###AA` takes Greek or Cyrillic
 letters as well.
+
+Masked fields support `text`, `tel`, `search`, `url`, and `password`. Use `type="tel"` for a phone
+keypad. The field falls back to `text` for `email` and `number` because those types do not support
+the caret positioning that the mask needs.
 
 <Demo>
   <SInput v-model="fillPhone" label="Phone" mask="(###) ### - ####" fill-mask>
